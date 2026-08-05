@@ -9,129 +9,112 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png">
 
-  <!-- Suporte iOS (iPhone/iPad não usam manifest para "Adicionar à Tela de Início") -->
+  <!-- iOS -->
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Techmetria">
 
   <style>
-    :root { --brand: #031C4B; }
+    :root { --brand: #031C4B; --brand2: #1F5FAA; }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: var(--brand); font-family: sans-serif; overflow: hidden; }
-
-    /* App embutido */
-    #app-frame {
-      position: fixed; inset: 0;
-      width: 100%; height: 100%;
-      border: 0;
-      /* respeita notch/barra do sistema em telas com recorte */
-      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    }
-
-    /* Tela de carregamento */
-    #splash {
-      position: fixed; inset: 0; z-index: 10;
-      background: var(--brand); color: #fff;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      transition: opacity .4s ease; text-align: center;
-    }
-    #splash img { width: 72px; height: 72px; border-radius: 16px; margin-bottom: 16px; }
-    #splash p { font-size: 14px; opacity: .8; margin: 4px 0; }
-    #splash a { color: #7FB2FF; font-size: 13px; margin-top: 20px; }
-    .spinner {
-      width: 28px; height: 28px; margin-top: 14px;
+    html, body { margin: 0; height: 100%; background: var(--brand); color: #fff;
+      font-family: sans-serif; display: flex; align-items: center; justify-content: center; }
+    .wrap { text-align: center; padding: 24px; max-width: 320px; }
+    .wrap img { width: 84px; height: 84px; border-radius: 18px; margin-bottom: 18px; }
+    h1 { font-size: 18px; font-weight: 700; margin: 0 0 6px; }
+    p  { font-size: 13px; opacity: .8; margin: 0 0 22px; line-height: 1.5; }
+    .btn { display: block; width: 100%; border: 0; border-radius: 999px;
+      padding: 14px 20px; font-size: 15px; font-weight: 700; cursor: pointer; margin: 10px 0; }
+    .btn-primary   { background: #fff; color: var(--brand); }
+    .btn-install   { background: var(--brand2); color: #fff; display: none; }
+    .spinner { width: 26px; height: 26px; margin: 8px auto 0;
       border: 3px solid rgba(255,255,255,.25); border-top-color: #fff;
-      border-radius: 50%; animation: spin 1s linear infinite;
-    }
+      border-radius: 50%; animation: spin 1s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* Botão flutuante de instalação */
-    #install-btn {
-      position: fixed; z-index: 20;
-      left: 50%; bottom: calc(16px + env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      display: none; align-items: center; gap: 8px;
-      background: #1F5FAA; color: #fff; border: 0;
-      padding: 12px 20px; border-radius: 999px;
-      font-size: 15px; font-weight: 600; cursor: pointer;
-      box-shadow: 0 6px 20px rgba(0,0,0,.35);
-    }
-    #install-btn svg { width: 18px; height: 18px; fill: currentColor; }
+    .ios-hint { font-size: 12px; opacity: .75; margin-top: 16px; display: none; }
   </style>
 </head>
 <body>
-  <!-- Splash enquanto o app carrega -->
-  <div id="splash">
+  <div class="wrap">
     <img src="icon-192.png" onerror="this.src='https://raw.githubusercontent.com/MiguelACJR87/meusassents/main/Tech_Branco-login.png'">
-    <p>Carregando o aplicativo...</p>
-    <div class="spinner"></div>
-    <a id="fallback-link" href="https://script.google.com/macros/s/AKfycbw-Dkp6-D6LRRikPuRc0dy3Um5tjH05-X8jcsfQDUFHMtDPDQPLkhCsSUxd5goKTeIz/exec" target="_blank" rel="noopener" style="display:none">
-      Demorando? Abrir em tela cheia →
-    </a>
+    <h1>Techmetria — Leitura</h1>
+    <p id="status">Abrindo o aplicativo…</p>
+
+    <button id="btn-open" class="btn btn-primary">Abrir aplicativo</button>
+    <button id="btn-install" class="btn btn-install">Instalar app no celular</button>
+
+    <div class="spinner" id="spin"></div>
+    <p class="ios-hint" id="ios-hint">
+      No iPhone: toque em <strong>Compartilhar</strong> ⎙ e depois
+      <strong>Adicionar à Tela de Início</strong>.
+    </p>
   </div>
 
-  <!-- App real (Google Apps Script) embutido -->
-  <iframe id="app-frame"
-          src="https://script.google.com/macros/s/AKfycbw-Dkp6-D6LRRikPuRc0dy3Um5tjH05-X8jcsfQDUFHMtDPDQPLkhCsSUxd5goKTeIz/exec"
-          allow="camera; geolocation; clipboard-write"></iframe>
-
-  <!-- Botão de instalar (Android/Chrome) -->
-  <button id="install-btn">
-    <svg viewBox="0 0 24 24"><path d="M12 3v10.6l3.3-3.3 1.4 1.4L12 17.4l-4.7-4.7 1.4-1.4L12 13.6V3zM5 19h14v2H5z"/></svg>
-    Instalar aplicativo
-  </button>
-
   <script>
-    const APP_URL = "https://script.google.com/macros/s/AKfycbw-Dkp6-D6LRRikPuRc0dy3Um5tjH05-X8jcsfQDUFHMtDPDQPLkhCsSUxd5goKTeIz/exec";
-    const splash = document.getElementById('splash');
-    const frame  = document.getElementById('app-frame');
-    const fallbackLink = document.getElementById('fallback-link');
+    var APP_URL = "https://script.google.com/macros/s/AKfycbw-Dkp6-D6LRRikPuRc0dy3Um5tjH05-X8jcsfQDUFHMtDPDQPLkhCsSUxd5goKTeIz/exec";
 
-    // 1) Registra o Service Worker (obrigatório para o app ser instalável)
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js')
-          .then(reg => console.log('SW registrado:', reg.scope))
-          .catch(err => console.warn('Falha ao registrar SW:', err));
+    var isStandalone = window.matchMedia('(display-mode: standalone)').matches
+                    || window.navigator.standalone === true;
+    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+    var openBtn    = document.getElementById('btn-open');
+    var installBtn = document.getElementById('btn-install');
+    var statusEl   = document.getElementById('status');
+    var spin       = document.getElementById('spin');
+    var iosHint    = document.getElementById('ios-hint');
+
+    function abrirApp() { window.location.replace(APP_URL); }
+    openBtn.addEventListener('click', function () { cancelarAutoAbrir(); abrirApp(); });
+
+    var autoTimer = null;
+    function cancelarAutoAbrir() { if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; } }
+
+    // 1) Aberto pelo ÍCONE instalado → é para usar o app: abre direto.
+    if (isStandalone) {
+      abrirApp();
+    } else {
+      // 2) Aberto pelo LINK no navegador → casca instalável.
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('sw.js').catch(function () {});
+        });
+      }
+
+      // Botão de instalar (Android/Chrome/Edge)
+      var deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        cancelarAutoAbrir();                 // dá tempo de instalar, não redireciona sozinho
+        statusEl.textContent = 'Instale o app ou abra agora:';
+        spin.style.display = 'none';
+        installBtn.style.display = 'block';
       });
+
+      installBtn.addEventListener('click', function () {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function () { deferredPrompt = null; });
+      });
+
+      window.addEventListener('appinstalled', function () {
+        installBtn.style.display = 'none';
+        statusEl.textContent = 'App instalado! Toque em "Abrir aplicativo".';
+      });
+
+      if (isIOS) {
+        // iOS não dispara beforeinstallprompt: mostra dica e abre em alguns segundos.
+        iosHint.style.display = 'block';
+        statusEl.textContent = 'Abrindo o aplicativo…';
+        autoTimer = setTimeout(abrirApp, 5000);
+      } else {
+        // Se nada instalável aparecer em ~3s, segue para o app (link continua "abrindo o app").
+        autoTimer = setTimeout(function () {
+          if (!deferredPrompt) abrirApp();
+        }, 3000);
+      }
     }
-
-    // 2) Esconde o splash quando o app carregar
-    frame.addEventListener('load', () => {
-      splash.style.opacity = '0';
-      setTimeout(() => { splash.style.display = 'none'; }, 400);
-    });
-
-    // Se o app não carregar em 8s (ex.: iframe bloqueado), mostra o link de tela cheia
-    setTimeout(() => {
-      if (splash.style.display !== 'none') fallbackLink.style.display = 'block';
-    }, 8000);
-
-    // 3) Prompt de instalação personalizado (Android/Chrome/Edge)
-    let deferredPrompt = null;
-    const installBtn = document.getElementById('install-btn');
-
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches
-                      || window.navigator.standalone === true;
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      if (!isStandalone) installBtn.style.display = 'inline-flex';
-    });
-
-    installBtn.addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      installBtn.style.display = 'none';
-    });
-
-    window.addEventListener('appinstalled', () => {
-      installBtn.style.display = 'none';
-    });
   </script>
 </body>
 </html>
