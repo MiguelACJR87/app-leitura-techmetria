@@ -1,16 +1,26 @@
 {
   "id": "/app-leitura-techmetria/",
   "name": "TechEnergy - Leitura",
-  "short_name": "Techmetria",
-  "description": "Sistema de leitura de energia para condomínios",
+  "short_name": "TechEnergy",
+  "description": "Leitura de energia em campo da Techmetria: lista de condomínios, leitura por unidade, fotos de auditoria e envio mesmo sem sinal.",
+  "lang": "pt-BR",
+  "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
   "background_color": "#031C4B",
   "theme_color": "#031C4B",
-  "orientation": "portrait",
-  "categories": ["utilities", "business"],
+  "categories": [
+    "utilities",
+    "business",
+    "productivity"
+  ],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "icon-192.png",
@@ -29,6 +39,41 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "badge-96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "monochrome"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshot-1.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Condomínios do mês, com o que falta ler"
+    },
+    {
+      "src": "screenshot-2.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Leitura de uma unidade com consumo calculado na hora"
+    },
+    {
+      "src": "screenshot-3.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Revisão e envio do mês"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://miguelacjr87.github.io/app-leitura-techmetria/manifest.json"
     }
   ]
 }

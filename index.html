@@ -2,119 +2,274 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#031C4B">
-  <title>Techmetria Leitura</title>
+  <meta name="description" content="App de leitura de energia em campo da Techmetria.">
+  <title>TechEnergy - Leitura</title>
 
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon-192.png">
-
-  <!-- iOS -->
+  <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Techmetria">
+  <meta name="apple-mobile-web-app-title" content="TechEnergy">
 
   <style>
-    :root { --brand: #031C4B; --brand2: #1F5FAA; }
+    :root { --navy: #031C4B; --azul: #1F5FAA; --azul2: #49A6D7; --lima: #C7D72E; --verde: #437A23; --laranja: #C2410C; --texto: #0F2D52; --muted: #475569; }
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; background: var(--brand); color: #fff;
-      font-family: sans-serif; display: flex; align-items: center; justify-content: center; }
-    .wrap { text-align: center; padding: 24px; max-width: 320px; }
-    .wrap img { width: 84px; height: 84px; border-radius: 18px; margin-bottom: 18px; }
-    h1 { font-size: 18px; font-weight: 700; margin: 0 0 6px; }
-    p  { font-size: 13px; opacity: .8; margin: 0 0 22px; line-height: 1.5; }
-    .btn { display: block; width: 100%; border: 0; border-radius: 999px;
-      padding: 14px 20px; font-size: 15px; font-weight: 700; cursor: pointer; margin: 10px 0; }
-    .btn-primary   { background: #fff; color: var(--brand); }
-    .btn-install   { background: var(--brand2); color: #fff; display: none; }
-    .spinner { width: 26px; height: 26px; margin: 8px auto 0;
-      border: 3px solid rgba(255,255,255,.25); border-top-color: #fff;
-      border-radius: 50%; animation: spin 1s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .ios-hint { font-size: 12px; opacity: .75; margin-top: 16px; display: none; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(120% 80% at 80% -10%, #1F5FAA 0%, #0B2E5E 45%, #031C4B 100%) fixed;
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
+    }
+    .caixa { width: 100%; max-width: 400px; text-align: center; }
+    .logo { width: 88px; height: 88px; border-radius: 22px; box-shadow: 0 12px 34px rgba(0,0,0,.35); }
+    h1 { font-size: 24px; font-weight: 800; letter-spacing: -.4px; margin: 18px 0 4px; }
+    .sub { font-size: 14px; color: #CFE0F4; margin: 0 0 24px; line-height: 1.5; }
+    .cartao { background: #fff; color: var(--texto); border-radius: 22px; padding: 20px; text-align: left; box-shadow: 0 18px 44px rgba(0,0,0,.28); }
+    .cartao h2 { font-size: 17px; margin: 0 0 6px; }
+    .cartao p { font-size: 14px; color: var(--muted); margin: 0 0 14px; line-height: 1.5; }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; border: 0; border-radius: 16px;
+           font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; text-decoration: none; margin-top: 10px; }
+    .btn:active { transform: scale(.98); }
+    .btn-1 { background: var(--verde); color: #fff; }
+    .btn-azul { background: var(--azul); color: #fff; }
+    .btn-2 { background: transparent; color: var(--azul); border: 1.5px solid #CBD5E1; }
+    .btn-link { background: none; border: 0; color: #CFE0F4; font: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; cursor: pointer; margin-top: 16px; padding: 8px; }
+    .passos { list-style: none; padding: 0; margin: 0 0 4px; counter-reset: p; }
+    .passos li { counter-increment: p; display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; line-height: 1.45; padding: 10px 0; border-top: 1px solid #EEF2F7; }
+    .passos li:first-child { border-top: 0; }
+    .passos li > span { flex: 1; min-width: 0; padding-top: 3px; }
+    .passos li::before { content: counter(p); flex: 0 0 28px; height: 28px; border-radius: 50%; background: #E6EFFA; color: var(--azul); font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .ico { display: inline-block; vertical-align: -4px; }
+    .ok { display: flex; gap: 10px; align-items: flex-start; background: #E3F1D8; color: #2F5A16; border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 600; line-height: 1.45; }
+    .aviso { background: #FDF1E4; color: #7C3A06; border-radius: 14px; padding: 12px 14px; font-size: 13.5px; font-weight: 600; line-height: 1.45; margin-top: 12px; }
+    .giro { width: 34px; height: 34px; margin: 26px auto 0; border: 3px solid rgba(255,255,255,.22); border-top-color: #fff; border-radius: 50%; animation: g 0.9s linear infinite; }
+    @keyframes g { to { transform: rotate(360deg); } }
+    .oculto { display: none !important; }
+    .rodape { margin-top: 22px; font-size: 12px; color: #9FB6D6; }
   </style>
+  <script src="config.js"></script>
 </head>
 <body>
-  <div class="wrap">
-    <img src="icon-192.png" onerror="this.src='https://raw.githubusercontent.com/MiguelACJR87/meusassents/main/Tech_Branco-login.png'">
-    <h1>Techmetria — Leitura</h1>
-    <p id="status">Abrindo o aplicativo…</p>
+  <main class="caixa">
+    <img class="logo" src="icon-192.png" alt="">
+    <h1>TechEnergy — Leitura</h1>
+    <p class="sub" id="sub">Leitura de energia em campo da Techmetria</p>
 
-    <button id="btn-open" class="btn btn-primary">Abrir aplicativo</button>
-    <button id="btn-install" class="btn btn-install">Instalar app no celular</button>
+    <!-- Abrindo (app instalado) -->
+    <section id="v-abrindo" class="oculto" aria-live="polite">
+      <p class="sub" style="margin:0">Abrindo o aplicativo…</p>
+      <div class="giro" aria-hidden="true"></div>
+    </section>
 
-    <div class="spinner" id="spin"></div>
-    <p class="ios-hint" id="ios-hint">
-      No iPhone: toque em <strong>Compartilhar</strong> ⎙ e depois
-      <strong>Adicionar à Tela de Início</strong>.
-    </p>
-  </div>
+    <!-- Sem conexão -->
+    <section id="v-offline" class="cartao oculto" role="alert">
+      <h2>Sem conexão</h2>
+      <p>O app precisa de internet para <b>abrir</b>. Depois de aberto, a leitura funciona sem sinal e o que você fizer fica guardado no celular.</p>
+      <div class="aviso">Dica: abra o app antes de entrar no subsolo e não feche enquanto estiver lendo.</div>
+      <button class="btn btn-azul" id="b-tentar" type="button">Tentar de novo</button>
+    </section>
+
+    <!-- Ativar avisos (só no app instalado, uma vez) -->
+    <section id="v-avisos" class="cartao oculto">
+      <h2>Ativar avisos de atualização?</h2>
+      <p>O celular avisa quando sair uma versão nova do app ou um comunicado da equipe. Nada de propaganda.</p>
+      <button class="btn btn-1" id="b-avisos" type="button">Ativar avisos</button>
+      <button class="btn btn-2" id="b-sem-avisos" type="button">Agora não</button>
+    </section>
+
+    <!-- Instalar (navegador) -->
+    <section id="v-instalar" class="cartao oculto">
+      <div id="v-instalado" class="ok oculto">
+        <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>App instalado. Abra pelo ícone <b>TechEnergy</b> na tela inicial.</span>
+      </div>
+
+      <div id="v-android">
+        <h2>Instale o app no celular</h2>
+        <p>Fica com ícone na tela inicial, abre em tela cheia e pode avisar quando houver atualização.</p>
+        <button class="btn btn-1 oculto" id="b-instalar" type="button">
+          <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>
+          Instalar app
+        </button>
+        <ol class="passos" id="passos-menu">
+          <li><span>Toque no menu <b>⋮</b> do navegador (canto superior).</span></li>
+          <li><span>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</span></li>
+          <li><span>Abra sempre pelo ícone <b>TechEnergy</b>.</span></li>
+        </ol>
+      </div>
+
+      <div id="v-ios" class="oculto">
+        <h2>Instale no iPhone</h2>
+        <ol class="passos">
+          <li><span>Toque em <b>Compartilhar</b>
+            <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F5FAA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="ícone compartilhar"><path d="M12 3v12"/><polyline points="8 7 12 3 16 7"/><path d="M5 12v8h14v-8"/></svg>
+            na barra do Safari.</span></li>
+          <li><span>Role e toque em <b>Adicionar à Tela de Início</b>.</span></li>
+          <li><span>Abra pelo ícone <b>TechEnergy</b> — os avisos só funcionam assim (iOS 16.4 ou mais novo).</span></li>
+        </ol>
+        <div class="aviso oculto" id="ios-safari">No iPhone a instalação é feita pelo <b>Safari</b>. Abra este endereço nele.</div>
+      </div>
+
+      <button class="btn btn-2" id="b-navegador" type="button">Usar no navegador</button>
+    </section>
+
+    <p class="rodape" id="rodape">Techmetria</p>
+  </main>
 
   <script>
-    var APP_URL = "https://script.google.com/macros/s/AKfycbw-Dkp6-D6LRRikPuRc0dy3Um5tjH05-X8jcsfQDUFHMtDPDQPLkhCsSUxd5goKTeIz/exec";
+  (function () {
+    'use strict';
+    var CFG = window.TECH_CONFIG || {};
+    var APP_URL = CFG.appUrl;
+    var FB = CFG.firebase || {};
+    var PUSH_CONFIG = !!(FB.apiKey && FB.projectId && FB.messagingSenderId && FB.appId && CFG.vapidKey);
 
-    var isStandalone = window.matchMedia('(display-mode: standalone)').matches
-                    || window.navigator.standalone === true;
-    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var isSafariIOS = isIOS && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA/.test(ua);
+    var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    var params = new URLSearchParams(location.search);
+    var forcarInstalacao = params.get('instalar') === '1';
 
-    var openBtn    = document.getElementById('btn-open');
-    var installBtn = document.getElementById('btn-install');
-    var statusEl   = document.getElementById('status');
-    var spin       = document.getElementById('spin');
-    var iosHint    = document.getElementById('ios-hint');
+    function $(id) { return document.getElementById(id); }
+    function mostrar(id) {
+      ['v-abrindo', 'v-offline', 'v-avisos', 'v-instalar'].forEach(function (v) { $(v).classList.toggle('oculto', v !== id); });
+    }
+    function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+    function plataforma() { return isIOS ? 'ios' : (/Android/.test(ua) ? 'android' : 'desktop'); }
 
-    function abrirApp() { window.location.replace(APP_URL); }
-    openBtn.addEventListener('click', function () { cancelarAutoAbrir(); abrirApp(); });
+    /* Service worker: sempre (é ele que guarda a casca e recebe os avisos). */
+    var swPronto = ('serviceWorker' in navigator)
+      ? navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).catch(function () { return null; })
+      : Promise.resolve(null);
 
-    var autoTimer = null;
-    function cancelarAutoAbrir() { if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; } }
-
-    // 1) Aberto pelo ÍCONE instalado → é para usar o app: abre direto.
-    if (isStandalone) {
-      abrirApp();
-    } else {
-      // 2) Aberto pelo LINK no navegador → casca instalável.
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function () {
-          navigator.serviceWorker.register('sw.js').catch(function () {});
-        });
+    /* ── Abrir o app ──
+       Vai para o Apps Script no topo da janela (o login do Google não
+       funciona dentro de iframe de outro domínio). Leva pwa=1 e, quando
+       houver, o token dos avisos para o app registrar este aparelho. */
+    function abrirApp(origemPwa, token) {
+      if (!navigator.onLine) { mostrar('v-offline'); return; }
+      var url = APP_URL + (APP_URL.indexOf('?') > -1 ? '&' : '?') + 'pwa=' + (origemPwa ? '1' : '0');
+      if (token) {
+        /* manda o token só quando é novo ou a cada 7 dias */
+        var env = ls('pt_enviado') || '', em = parseInt(ls('pt_enviado_em') || '0', 10);
+        if (env !== token || Date.now() - em > 7 * 86400000) {
+          url += '&pt=' + encodeURIComponent(token) + '&pp=' + plataforma();
+          ls('pt_enviado', token); ls('pt_enviado_em', String(Date.now()));
+        }
       }
+      mostrar('v-abrindo');
+      location.replace(url);
+    }
 
-      // Botão de instalar (Android/Chrome/Edge)
-      var deferredPrompt = null;
-      window.addEventListener('beforeinstallprompt', function (e) {
-        e.preventDefault();
-        deferredPrompt = e;
-        cancelarAutoAbrir();                 // dá tempo de instalar, não redireciona sozinho
-        statusEl.textContent = 'Instale o app ou abra agora:';
-        spin.style.display = 'none';
-        installBtn.style.display = 'block';
+    /* ── Avisos (Firebase) ── */
+    function carregarScript(src) {
+      return new Promise(function (ok, erro) {
+        var s = document.createElement('script'); s.src = src; s.async = true;
+        s.onload = ok; s.onerror = function () { erro(new Error('falha ao carregar ' + src)); };
+        document.head.appendChild(s);
       });
-
-      installBtn.addEventListener('click', function () {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(function () { deferredPrompt = null; });
+    }
+    function comPrazo(p, ms) {
+      return new Promise(function (ok, erro) {
+        var t = setTimeout(function () { erro(new Error('tempo esgotado')); }, ms);
+        p.then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); erro(e); });
       });
-
-      window.addEventListener('appinstalled', function () {
-        installBtn.style.display = 'none';
-        statusEl.textContent = 'App instalado! Toque em "Abrir aplicativo".';
+    }
+    var FB_VER = '10.12.2';
+    function obterToken() {
+      return swPronto.then(function (reg) {
+        if (!reg) throw new Error('sem service worker');
+        var carrega = window.firebase && window.firebase.messaging ? Promise.resolve() :
+          carregarScript('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-app-compat.js')
+            .then(function () { return carregarScript('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-messaging-compat.js'); });
+        return carrega.then(function () {
+          if (!window.firebase.apps.length) window.firebase.initializeApp(FB);
+          return window.firebase.messaging().getToken({ vapidKey: CFG.vapidKey, serviceWorkerRegistration: reg });
+        });
       });
+    }
+    function suportaPush() {
+      return PUSH_CONFIG && ('Notification' in window) && ('serviceWorker' in navigator) && ('PushManager' in window);
+    }
 
+    /* ── App instalado ── */
+    function iniciarInstalado() {
+      $('sub').textContent = 'Leitura de energia em campo';
+      if (!navigator.onLine) { mostrar('v-offline'); return; }
+      if (!suportaPush()) { abrirApp(true, null); return; }
+
+      var perm = Notification.permission;
+      if (perm === 'granted') {
+        mostrar('v-abrindo');
+        /* token em até 4 s; se demorar, abre o app sem ele (tenta de novo na próxima vez) */
+        comPrazo(obterToken(), 4000).then(function (t) { abrirApp(true, t); }, function () { abrirApp(true, null); });
+        return;
+      }
+      var recusadoEm = parseInt(ls('avisos_agora_nao') || '0', 10);
+      if (perm === 'default' && Date.now() - recusadoEm > 30 * 86400000) { mostrar('v-avisos'); return; }
+      abrirApp(true, null);
+    }
+
+    $('b-avisos').addEventListener('click', function () {
+      var b = this; b.disabled = true; b.textContent = 'Ativando…';
+      /* o pedido de permissão precisa sair deste toque (exigência do iPhone) */
+      Notification.requestPermission().then(function (r) {
+        if (r !== 'granted') { ls('avisos_agora_nao', String(Date.now())); abrirApp(true, null); return; }
+        comPrazo(obterToken(), 8000).then(function (t) { abrirApp(true, t); }, function () { abrirApp(true, null); });
+      }, function () { abrirApp(true, null); });
+    });
+    $('b-sem-avisos').addEventListener('click', function () { ls('avisos_agora_nao', String(Date.now())); abrirApp(true, null); });
+    $('b-tentar').addEventListener('click', function () { if (navigator.onLine) location.reload(); });
+    window.addEventListener('online', function () { if (!$('v-offline').classList.contains('oculto')) location.reload(); });
+
+    /* ── Navegador: página de instalação ── */
+    var promptInstalar = null;
+    function iniciarNavegador() {
+      if (!forcarInstalacao && ls('preferir_navegador') === '1') {
+        if (navigator.onLine) abrirApp(false, null); else mostrar('v-offline');
+        return;
+      }
+      mostrar('v-instalar');
       if (isIOS) {
-        // iOS não dispara beforeinstallprompt: mostra dica e abre em alguns segundos.
-        iosHint.style.display = 'block';
-        statusEl.textContent = 'Abrindo o aplicativo…';
-        autoTimer = setTimeout(abrirApp, 5000);
-      } else {
-        // Se nada instalável aparecer em ~3s, segue para o app (link continua "abrindo o app").
-        autoTimer = setTimeout(function () {
-          if (!deferredPrompt) abrirApp();
-        }, 3000);
+        $('v-android').classList.add('oculto'); $('v-ios').classList.remove('oculto');
+        if (!isSafariIOS) $('ios-safari').classList.remove('oculto');
+      }
+      /* já instalado neste aparelho? (Chrome Android) */
+      if (navigator.getInstalledRelatedApps) {
+        navigator.getInstalledRelatedApps().then(function (l) { if (l && l.length) $('v-instalado').classList.remove('oculto'); }).catch(function () {});
       }
     }
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      promptInstalar = e;
+      $('b-instalar').classList.remove('oculto');
+      $('passos-menu').classList.add('oculto');
+    });
+    $('b-instalar').addEventListener('click', function () {
+      if (!promptInstalar) return;
+      promptInstalar.prompt();
+      promptInstalar.userChoice.then(function (c) {
+        if (c && c.outcome === 'accepted') $('b-instalar').classList.add('oculto');
+        promptInstalar = null;
+      });
+    });
+    window.addEventListener('appinstalled', function () {
+      $('b-instalar').classList.add('oculto');
+      $('passos-menu').classList.add('oculto');
+      $('v-instalado').classList.remove('oculto');
+    });
+    $('b-navegador').addEventListener('click', function () { ls('preferir_navegador', '1'); abrirApp(false, null); });
+
+    if (!APP_URL) { $('sub').textContent = 'config.js sem o endereço do app.'; return; }
+    if (standalone) iniciarInstalado(); else iniciarNavegador();
+  })();
   </script>
 </body>
 </html>
