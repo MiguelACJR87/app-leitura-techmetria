@@ -3,7 +3,7 @@
      mostrar a tela "sem conexão" em vez do erro do navegador.
    - O app de verdade (Apps Script, outro domínio) nunca passa por aqui.
    - Recebe e mostra os avisos (push) e abre o app ao tocar. */
-var CACHE = 'techenergy-casca-v3';
+var CACHE = 'techenergy-casca-v4';
 var ARQUIVOS = [
   './', './index.html', './config.js', './manifest.json',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png',
